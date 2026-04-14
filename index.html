@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoSEO DiPS Analysis — CRE Framework</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --card: #1a1d27;
+  --border: #2a2d3a;
+  --text: #e4e4e7;
+  --muted: #9ca3af;
+  --accent: #818cf8;
+  --red: #ef4444;
+  --orange: #f97316;
+  --yellow: #eab308;
+  --green: #22c55e;
+  --blue: #3b82f6;
+  --purple: #a855f7;
+  --pink: #ec4899;
+  --cyan: #06b6d4;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'Inter', -apple-system, system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+.container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+
+/* Header */
+.header { text-align: center; padding: 3rem 0 2rem; border-bottom: 1px solid var(--border); margin-bottom: 3rem; }
+.header h1 { font-size: 2.5rem; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.header .subtitle { color: var(--muted); font-size: 1.1rem; margin-top: 0.5rem; }
+.header .data-sources { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin-top: 1.5rem; }
+.header .data-sources span { background: var(--card); border: 1px solid var(--border); padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.8rem; color: var(--muted); }
+
+/* Severity Overview */
+.severity-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 3rem; }
+.severity-card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.25rem; text-align: center; transition: transform 0.2s; cursor: pointer; }
+.severity-card:hover { transform: translateY(-3px); }
+.severity-card .number { font-size: 2rem; font-weight: 800; }
+.severity-card .label { font-size: 0.85rem; color: var(--muted); margin-top: 0.25rem; }
+.severity-card .severity { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 0.5rem; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; margin-top: 0.5rem; }
+.sev-critical { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.3); }
+.sev-high { background: rgba(249,115,22,0.15); color: var(--orange); border: 1px solid rgba(249,115,22,0.3); }
+.sev-medium { background: rgba(234,179,8,0.15); color: var(--yellow); border: 1px solid rgba(234,179,8,0.3); }
+
+/* DiPS Section */
+.dips-section { margin-bottom: 3rem; }
+.dips-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem; padding: 1.5rem; background: var(--card); border: 1px solid var(--border); border-radius: 1rem; }
+.dips-number { width: 3.5rem; height: 3.5rem; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; font-weight: 800; flex-shrink: 0; }
+.dips-header h2 { font-size: 1.4rem; font-weight: 700; }
+.dips-header .dips-question { color: var(--muted); font-size: 0.95rem; }
+
+/* Three columns */
+.three-cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+@media (max-width: 900px) { .three-cols { grid-template-columns: 1fr; } }
+
+.col-card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; }
+.col-card h3 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+.col-card h3 .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+/* Evidence list */
+.evidence-item { padding: 0.75rem 0; border-bottom: 1px solid var(--border); }
+.evidence-item:last-child { border-bottom: none; }
+.evidence-metric { font-size: 1.5rem; font-weight: 800; }
+.evidence-desc { font-size: 0.85rem; color: var(--muted); }
+
+/* Quote */
+.quote { background: rgba(129,140,248,0.08); border-left: 3px solid var(--accent); padding: 0.75rem 1rem; margin: 0.5rem 0; border-radius: 0 0.5rem 0.5rem 0; font-size: 0.85rem; font-style: italic; color: var(--text); }
+.quote .source { font-style: normal; color: var(--muted); font-size: 0.75rem; margin-top: 0.25rem; }
+
+/* Technique */
+.technique { padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.85rem; }
+.technique:last-child { border-bottom: none; }
+.technique strong { color: var(--accent); }
+
+/* Win report badge */
+.win-badge { display: inline-flex; align-items: center; gap: 0.35rem; background: rgba(34,197,94,0.1); border: 1px solid rgba(34,197,94,0.2); color: var(--green); padding: 0.2rem 0.6rem; border-radius: 0.5rem; font-size: 0.75rem; font-weight: 600; margin: 0.25rem 0.25rem 0.25rem 0; }
+
+/* Gap item */
+.gap { background: rgba(239,68,68,0.08); border-left: 3px solid var(--red); padding: 0.5rem 0.75rem; margin: 0.35rem 0; border-radius: 0 0.5rem 0.5rem 0; font-size: 0.85rem; }
+
+/* Chain diagram */
+.chain { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 2rem; margin: 2rem 0; text-align: center; }
+.chain h2 { margin-bottom: 1.5rem; }
+.chain-flow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0.5rem; }
+.chain-node { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: var(--red); padding: 0.75rem 1.25rem; border-radius: 0.75rem; font-weight: 700; font-size: 0.9rem; }
+.chain-arrow { color: var(--muted); font-size: 1.5rem; }
+
+/* Stats bar */
+.stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 2rem 0; }
+@media (max-width: 600px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
+.stat { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1.5rem; text-align: center; }
+.stat .big { font-size: 2.5rem; font-weight: 800; }
+.stat .label { color: var(--muted); font-size: 0.8rem; }
+
+/* Footer */
+.footer { text-align: center; padding: 2rem 0; border-top: 1px solid var(--border); margin-top: 3rem; color: var(--muted); font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<!-- Header -->
+<div class="header">
+  <h1>AutoSEO DiPS Analysis</h1>
+  <div class="subtitle">Diagnose → Problem → Solution | 7 reasons people don't buy, mapped to customer data + CRE research</div>
+  <div class="data-sources">
+    <span>3,897 cancel reasons</span>
+    <span>294 subscriber surveys</span>
+    <span>12,525 goal responses</span>
+    <span>450 trial objections</span>
+    <span>865 email conversations</span>
+    <span>101 NPS scores</span>
+    <span>45 CRE win reports</span>
+    <span>134 CRE articles</span>
+    <span>5 team interviews</span>
+  </div>
+</div>
+
+<!-- Key Stats -->
+<div class="stats-bar">
+  <div class="stat"><div class="big" style="color:var(--red)">4/7</div><div class="label">Critical severity</div></div>
+  <div class="stat"><div class="big" style="color:var(--orange)">36%</div><div class="label">Cancel because of price</div></div>
+  <div class="stat"><div class="big" style="color:var(--yellow)">20%</div><div class="label">Trial objections: trust</div></div>
+  <div class="stat"><div class="big" style="color:var(--green)">+17</div><div class="label">NPS score</div></div>
+</div>
+
+<!-- Severity Overview -->
+<div class="severity-grid">
+  <div class="severity-card" onclick="document.getElementById('dips1').scrollIntoView({behavior:'smooth'})">
+    <div class="number" style="color:var(--blue)">1</div>
+    <div class="label">Don't know what it does</div>
+    <div class="severity sev-high">HIGH</div>
+  </div>
+  <div class="severity-card" onclick="document.getElementById('dips2').scrollIntoView({behavior:'smooth'})">
+    <div class="number" style="color:var(--cyan)">2</div>
+    <div class="label">Don't know why they need it</div>
+    <div class="severity sev-medium">MEDIUM</div>
+  </div>
+  <div class="severity-card" onclick="document.getElementById('dips3').scrollIntoView({behavior:'smooth'})">
+    <div class="number" style="color:var(--green)">3</div>
+    <div class="label">Not convinced it works</div>
+    <div class="severity sev-critical">CRITICAL</div>
+  </div>
+  <div class="severity-card" onclick="document.getElementById('dips4').scrollIntoView({behavior:'smooth'})">
+    <div class="number" style="color:var(--yellow)">4</div>
+    <div class="label">Don't know if compatible</div>
+    <div class="severity sev-critical">CRITICAL</div>
+  </div>
+  <div class="severity-card" onclick="document.getElementById('dips5').scrollIntoView({behavior:'smooth'})">
+    <div class="number" style="color:var(--orange)">5</div>
+    <div class="label">Think it's too expensive</div>
+    <div class="severity sev-critical">CRITICAL</div>
+  </div>
+  <div class="severity-card" onclick="document.getElementById('dips6').scrollIntoView({behavior:'smooth'})">
+    <div class="number" style="color:var(--red)">6</div>
+    <div class="label">Don't trust the company</div>
+    <div class="severity sev-critical">CRITICAL</div>
+  </div>
+  <div class="severity-card" onclick="document.getElementById('dips7').scrollIntoView({behavior:'smooth'})">
+    <div class="number" style="color:var(--purple)">7</div>
+    <div class="label">Going to think about it</div>
+    <div class="severity sev-high">HIGH</div>
+  </div>
+</div>
+
+<!-- CHAIN DIAGRAM -->
+<div class="chain">
+  <h2>The Compounding Failure Chain</h2>
+  <p style="color:var(--muted); margin-bottom:1.5rem;">Four CRITICAL categories reinforce each other in a devastating loop</p>
+  <div class="chain-flow">
+    <div class="chain-node">6. Trust deficit</div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-node">3. No proof</div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-node">5. Price feels high</div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-node">4. Can't see it work</div>
+    <div class="chain-arrow">→</div>
+    <div class="chain-node" style="background:rgba(239,68,68,0.3);">CHURN</div>
+  </div>
+  <p style="color:var(--muted); margin-top:1.5rem; font-size:0.85rem;">Hidden cancel button destroys trust → user never gets proof → price feels like a trap → integration wall prevents seeing value → churn</p>
+</div>
+
+<!-- DiPS 1 -->
+<div class="dips-section" id="dips1">
+  <div class="dips-header">
+    <div class="dips-number" style="background:rgba(59,130,246,0.2); color:var(--blue);">1</div>
+    <div>
+      <h2>Don't Know What It Does</h2>
+      <div class="dips-question">Solution: Explain features clearly</div>
+    </div>
+    <div class="severity sev-high" style="margin-left:auto;">HIGH</div>
+  </div>
+  <div class="three-cols">
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--red)"></span>AutoSEO Evidence</h3>
+      <div class="evidence-item"><div class="evidence-metric">~8%</div><div class="evidence-desc">of trial objections don't understand the product</div></div>
+      <div class="evidence-item"><div class="evidence-metric">300+</div><div class="evidence-desc">emails about integration/connection setup confusion</div></div>
+      <div class="evidence-item"><div class="evidence-metric">207</div><div class="evidence-desc">trial confusion emails (what's included, where articles appear)</div></div>
+      <div class="quote">"I have no idea how this works"<div class="source">— trial objection</div></div>
+      <div class="quote">"Where are the articles published? On my site or other sites?"<div class="source">— trial objection</div></div>
+      <div class="quote">"Many think they just register their profile, pay for the service and their job is done"<div class="source">— Denis, support team</div></div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--green)"></span>CRE Solutions (proven)</h3>
+      <div class="technique"><strong>Future pacing:</strong> Show blurred/preview results before signup. Glimp: +108% signups. SFG20: +105% demos.</div>
+      <div class="technique"><strong>Real UI screenshots:</strong> Replace illustrations with actual product screenshots. StatusCake: +96% trial signups.</div>
+      <div class="technique"><strong>Plain language:</strong> "Play any song in any room" beats "Music, Meet Home." Value prop article.</div>
+      <div class="technique"><strong>Progressive disclosure:</strong> Mobbin showed Pro features on hover at discovery moment: +9% paid.</div>
+      <div class="technique"><strong>Surface hidden info:</strong> Optibac added capsule count to product title: +23% CVR. Show what users seek.</div>
+      <div class="win-badge">+108% Glimp</div>
+      <div class="win-badge">+105% SFG20</div>
+      <div class="win-badge">+96% StatusCake</div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--orange)"></span>Gaps to Fix</h3>
+      <div class="gap">No setup guides for any platform except WordPress</div>
+      <div class="gap">"Autopilot" messaging creates false zero-touch expectation</div>
+      <div class="gap">No pre-signup platform compatibility check</div>
+      <div class="gap">Only one outdated 3-min video; longer version unpublished</div>
+      <div class="gap">No explanation of what "100 DA backlinks" actually means</div>
+      <div class="gap">4-step homepage emphasizes outcomes but obscures integration requirement</div>
+    </div>
+  </div>
+</div>
+
+<!-- DiPS 2 -->
+<div class="dips-section" id="dips2">
+  <div class="dips-header">
+    <div class="dips-number" style="background:rgba(6,182,212,0.2); color:var(--cyan);">2</div>
+    <div>
+      <h2>Don't Know Why They'd Need It</h2>
+      <div class="dips-question">Solution: Explain the benefits</div>
+    </div>
+    <div class="severity sev-medium" style="margin-left:auto;">MEDIUM</div>
+  </div>
+  <div class="three-cols">
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--red)"></span>AutoSEO Evidence</h3>
+      <div class="evidence-item"><div class="evidence-metric">~100</div><div class="evidence-desc">cancellations: "I can do this with ChatGPT myself"</div></div>
+      <div class="evidence-item"><div class="evidence-metric">37.4%</div><div class="evidence-desc">of Goal2: "No learning required, just want it to work"</div></div>
+      <div class="quote">"all your doing basically is write articles, I can do that with chatgpt and post in 5 minutes"<div class="source">— cancel reason</div></div>
+      <div class="quote">"this is stupid, i can do this with gpt for free" — and Nina says: "it's difficult to overcome because it's hard to see the point in overcoming it"<div class="source">— Nina, support team</div></div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--green)"></span>CRE Solutions (proven)</h3>
+      <div class="technique"><strong>Emotion-first design:</strong> Travel company led with vacation imagery before search form: +103% bookings.</div>
+      <div class="technique"><strong>Benefits bar:</strong> JUMiNGO persistent benefits bar reached users who never scroll: +8% transactions.</div>
+      <div class="technique"><strong>Reframe the choice:</strong> Mobbin removed free plan, focused on Pro value: +19% paid subs.</div>
+      <div class="technique"><strong>Repurpose content:</strong> Sherpany turned blog posts into lead magnet for C-suite: +535% newsletter, +58% demos.</div>
+      <div class="technique"><strong>Call out your audience:</strong> Specificity = relevance. Gene Schwartz ad qualified with 3 criteria.</div>
+      <div class="win-badge">+103% Travel</div>
+      <div class="win-badge">+535% Sherpany</div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--orange)"></span>Gaps to Fix</h3>
+      <div class="gap">No rebuttal for the "ChatGPT objection" on the website</div>
+      <div class="gap">No explanation of full automation chain vs manual article writing</div>
+      <div class="gap">No ROI calculator (ad-spend equivalent of organic traffic)</div>
+      <div class="gap">No content showing compounding effect of daily publishing over months</div>
+      <div class="gap">Case studies show traffic but not revenue/leads generated</div>
+    </div>
+  </div>
+</div>
+
+<!-- DiPS 3 -->
+<div class="dips-section" id="dips3">
+  <div class="dips-header">
+    <div class="dips-number" style="background:rgba(34,197,94,0.2); color:var(--green);">3</div>
+    <div>
+      <h2>Not Convinced It Works</h2>
+      <div class="dips-question">Solution: Add proof</div>
+    </div>
+    <div class="severity sev-critical" style="margin-left:auto;">CRITICAL</div>
+  </div>
+  <div class="three-cols">
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--red)"></span>AutoSEO Evidence</h3>
+      <div class="evidence-item"><div class="evidence-metric">~320</div><div class="evidence-desc">cancellations cite content too generic/inaccurate</div></div>
+      <div class="evidence-item"><div class="evidence-metric">~12%</div><div class="evidence-desc">of trial objections want to see content before paying</div></div>
+      <div class="evidence-item"><div class="evidence-metric">~550</div><div class="evidence-desc">emails: articles not appearing on site (can't see proof)</div></div>
+      <div class="evidence-item"><div class="evidence-metric">+17</div><div class="evidence-desc">NPS — 29.7% detractors, mostly citing "no results"</div></div>
+      <div class="quote">"Content quality is super low. Link built is fake domain with literally no traffic."<div class="source">— cancel reason</div></div>
+      <div class="quote">"The automation is publishing phone numbers of competing clinics in the articles."<div class="source">— user53, email</div></div>
+      <div class="quote">"I will pay when I see that I have results" — this is the hardest objection<div class="source">— Mihaly, co-founder</div></div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--green)"></span>CRE Solutions (proven)</h3>
+      <div class="technique"><strong>7 types of proof</strong> (CRE hierarchy): Demonstrations > Social proof with numbers > Statistics > Expert endorsements > Guarantees > Celebrity.</div>
+      <div class="technique"><strong>Social proof at scale:</strong> Crazy Egg showed "400,000+ users" → +363% conversions. DaFlores showed 1M+ followers → +44% sales.</div>
+      <div class="technique"><strong>Guarantees:</strong> Geeks2U "No Fix, No Fee" → +49% sales. Use positive language, not negative.</div>
+      <div class="technique"><strong>Demonstrations:</strong> Blendtec "Will It Blend?" — make invisible benefits visible.</div>
+      <div class="technique"><strong>Popularity sort:</strong> Mobbin reordered by popularity instead of recency: +19% CVR, +48% engagement.</div>
+      <div class="technique"><strong>Rule:</strong> "Never make your claim bigger than your proof" — Gary Bencivenga.</div>
+      <div class="win-badge">+363% Crazy Egg</div>
+      <div class="win-badge">+49% Geeks2U</div>
+      <div class="win-badge">+44% DaFlores</div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--orange)"></span>Gaps to Fix</h3>
+      <div class="gap">Only 2 case studies for 2,200+ customers — extremely thin</div>
+      <div class="gap">No sample articles visible without signup</div>
+      <div class="gap">Hallucinated facts and competitor phone numbers in articles</div>
+      <div class="gap">Broken images undermine quality perception</div>
+      <div class="gap">"100 DA/month" backlink claim is confusing and perceived as misleading</div>
+      <div class="gap">No independent third-party validation (awards, media, expert endorsements)</div>
+      <div class="gap">3-day trial too short to see any SEO results</div>
+      <div class="gap">Wrong location targeting makes first impression terrible</div>
+    </div>
+  </div>
+</div>
+
+<!-- DiPS 4 -->
+<div class="dips-section" id="dips4">
+  <div class="dips-header">
+    <div class="dips-number" style="background:rgba(234,179,8,0.2); color:var(--yellow);">4</div>
+    <div>
+      <h2>Don't Know If Compatible</h2>
+      <div class="dips-question">Solution: Explain compatibility</div>
+    </div>
+    <div class="severity sev-critical" style="margin-left:auto;">CRITICAL</div>
+  </div>
+  <div class="three-cols">
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--red)"></span>AutoSEO Evidence</h3>
+      <div class="evidence-item"><div class="evidence-metric">~250</div><div class="evidence-desc">cancellations: integration/connection failed</div></div>
+      <div class="evidence-item"><div class="evidence-metric">300+</div><div class="evidence-desc">emails about integration setup issues</div></div>
+      <div class="evidence-item"><div class="evidence-metric">10+</div><div class="evidence-desc">users stuck in Squarespace 2FA loop with no fix</div></div>
+      <div class="quote">"It's the poor connectivity with my website that is the issue, not the price."<div class="source">— cancel reason (Hostinger user)</div></div>
+      <div class="quote">"my company is in western australia yet all articles are for tasmania"<div class="source">— trial objection</div></div>
+      <div class="quote">"Make the integrations work for people who don't know anything about their sites. This is most of the time not on us."<div class="source">— Denis, support team (magic wand wish)</div></div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--green)"></span>CRE Solutions (proven)</h3>
+      <div class="technique"><strong>Tell when NOT a fit:</strong> State limitations openly. "Groups over 100 need alternatives." Builds trust through honesty. CRE trust article.</div>
+      <div class="technique"><strong>Pre-qualify visitors:</strong> Gene Schwartz ad qualified with 3 specific criteria before the pitch. Incompatible users self-select out.</div>
+      <div class="technique"><strong>Decision insurance:</strong> Help customers confirm they're in the right category. Reduces post-purchase regret and refund requests.</div>
+      <div class="technique"><strong>Note:</strong> 0 out of 45 win reports addressed compatibility — this is a research gap and an opportunity for AutoSEO to pioneer solutions.</div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--orange)"></span>Gaps to Fix</h3>
+      <div class="gap">Setup guides only for WordPress — nothing for Shopify, Webflow, Wix, etc.</div>
+      <div class="gap">No pre-signup compatibility check/quiz</div>
+      <div class="gap">Hosted blog solution exists but isn't prominently offered as fallback</div>
+      <div class="gap">Squarespace 2FA loop undocumented despite 10+ cases</div>
+      <div class="gap">No webhook documentation (payload format)</div>
+      <div class="gap">Server-side changes break integrations without notice</div>
+      <div class="gap">Location targeting errors in initial setup cause instant churn</div>
+      <div class="gap">Plugin updates trash existing articles without warning</div>
+    </div>
+  </div>
+</div>
+
+<!-- DiPS 5 -->
+<div class="dips-section" id="dips5">
+  <div class="dips-header">
+    <div class="dips-number" style="background:rgba(249,115,22,0.2); color:var(--orange);">5</div>
+    <div>
+      <h2>Think It's Too Expensive</h2>
+      <div class="dips-question">Solution: Justify the price</div>
+    </div>
+    <div class="severity sev-critical" style="margin-left:auto;">CRITICAL</div>
+  </div>
+  <div class="three-cols">
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--red)"></span>AutoSEO Evidence</h3>
+      <div class="evidence-item"><div class="evidence-metric">~1,400</div><div class="evidence-desc">cancellations (36%) cite price — #1 reason by far</div></div>
+      <div class="evidence-item"><div class="evidence-metric">~25%</div><div class="evidence-desc">of trial objections cite monthly price after trial</div></div>
+      <div class="evidence-item"><div class="evidence-metric">~15%</div><div class="evidence-desc">of trial objections fear auto-billing / hidden charges</div></div>
+      <div class="quote">"$149 per month is too much, cannot afford it. I could up to 50"<div class="source">— trial objection</div></div>
+      <div class="quote">"$119 a month is nuts for your AI workflow"<div class="source">— trial objection</div></div>
+      <div class="quote">"The users who have issues with the price are not an ideal target group"<div class="source">— Nina, support team</div></div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--green)"></span>CRE Solutions (proven)</h3>
+      <div class="technique"><strong>Tiered pricing:</strong> 3-tier structure with anchoring. VectorVest clarified trial terms: +43% paid trials.</div>
+      <div class="technique"><strong>Remove decision paralysis:</strong> VectorVest removed plan selection step entirely: +18% conversions.</div>
+      <div class="technique"><strong>Lead with savings:</strong> Optibac "15% off + free delivery" beats flexibility messaging: +22% subs.</div>
+      <div class="technique"><strong>Installment framing:</strong> Break $149/month into daily cost ($5/day). "Fractions beat percentages."</div>
+      <div class="technique"><strong>Justify with reason:</strong> Always give rationale for deals — launches, limited offers. Prevents credibility erosion.</div>
+      <div class="technique"><strong>10x pricing exercise:</strong> Ask what value justifies 10x price. Forces premium feature identification.</div>
+      <div class="win-badge">+43% VectorVest</div>
+      <div class="win-badge">+22% Optibac</div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--orange)"></span>Gaps to Fix</h3>
+      <div class="gap">No lower-tier plan ($49 for 10 articles/month)</div>
+      <div class="gap">No ROI calculator ("AutoSEO pays for itself when...")</div>
+      <div class="gap">Agency comparison ($5K) doesn't resonate with solopreneurs who never hired one</div>
+      <div class="gap">$6,200 value breakdown is theoretical — no proof users receive that value</div>
+      <div class="gap">"Cancel anytime" claim undermined by hidden cancel button</div>
+      <div class="gap">3-day trial → $149/month before users can see any SEO results (2-6 months)</div>
+      <div class="gap">Price not shown clearly before signup (rendered via JavaScript)</div>
+    </div>
+  </div>
+</div>
+
+<!-- DiPS 6 -->
+<div class="dips-section" id="dips6">
+  <div class="dips-header">
+    <div class="dips-number" style="background:rgba(239,68,68,0.2); color:var(--red);">6</div>
+    <div>
+      <h2>Don't Trust the Company</h2>
+      <div class="dips-question">Solution: Show evidence of trustworthiness</div>
+    </div>
+    <div class="severity sev-critical" style="margin-left:auto;">CRITICAL</div>
+  </div>
+  <div class="three-cols">
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--red)"></span>AutoSEO Evidence</h3>
+      <div class="evidence-item"><div class="evidence-metric">~20%</div><div class="evidence-desc">of trial objections cite trust/scam concerns</div></div>
+      <div class="evidence-item"><div class="evidence-metric">~15%</div><div class="evidence-desc">fear credit card fraud / hidden charges</div></div>
+      <div class="evidence-item"><div class="evidence-metric">194</div><div class="evidence-desc">emails: "I want to talk to a human" (bot trust deficit)</div></div>
+      <div class="evidence-item"><div class="evidence-metric">70</div><div class="evidence-desc">cancellations with rage at cancel friction (legal threats)</div></div>
+      <div class="quote">"The scammers are too much on Facebook. So I don't have confidence"<div class="source">— trial objection</div></div>
+      <div class="quote">"the automated payment that we are not the most transparent about tbh"<div class="source">— Nina, support team</div></div>
+      <div class="quote">"I want to cancel now! And you're not allowing me to."<div class="source">— user588 (threatened police report)</div></div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--green)"></span>CRE Solutions (proven)</h3>
+      <div class="technique"><strong>"Official" language:</strong> Magazinesdirect "The official publisher of..." in top-left: +15% CVR, +28% revenue.</div>
+      <div class="technique"><strong>3rd-party validation:</strong> Highland Titles replaced own copy with Forbes quote: +26% CVR.</div>
+      <div class="technique"><strong>Trust after crisis:</strong> RealEstateU added BBB ratings, reviews, calmer palette after rebrand disaster: recovered +30% drop.</div>
+      <div class="technique"><strong>Consolidate trust signals:</strong> Undetectable AI added "Trusted by 10M users" + press quotes: +3% signups.</div>
+      <div class="technique"><strong>Teach, don't sell:</strong> CRE "same side of the table" — educate like an advisor, not adversary.</div>
+      <div class="technique"><strong>Admit limitations:</strong> Tell customers when product isn't a fit. Paradoxically builds credibility.</div>
+      <div class="win-badge">+26% Highland Titles</div>
+      <div class="win-badge">+15% Magazinesdirect</div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--orange)"></span>Gaps to Fix</h3>
+      <div class="gap" style="border-color:var(--red); background:rgba(239,68,68,0.15);"><strong>MOST CRITICAL:</strong> Website claims "1-click cancel, no questions asked" but reality is hidden button + 3 mandatory questions. This contradiction generates legal threats.</div>
+      <div class="gap">Auto-billing after trial not sufficiently communicated (team admits)</div>
+      <div class="gap">Facebook ads as acquisition channel = inherently low trust</div>
+      <div class="gap">194 "talk to a human" requests → no visible phone number</div>
+      <div class="gap">Negative Trustpilot reviews not addressed publicly</div>
+      <div class="gap">No trust badges beyond Trustpilot (no BBB, no certifications)</div>
+      <div class="gap">Price changes overnight for enterprise (perceived bait-and-switch)</div>
+    </div>
+  </div>
+</div>
+
+<!-- DiPS 7 -->
+<div class="dips-section" id="dips7">
+  <div class="dips-header">
+    <div class="dips-number" style="background:rgba(168,85,247,0.2); color:var(--purple);">7</div>
+    <div>
+      <h2>Going to Think About It</h2>
+      <div class="dips-question">Solution: Provide reasons to act now</div>
+    </div>
+    <div class="severity sev-high" style="margin-left:auto;">HIGH</div>
+  </div>
+  <div class="three-cols">
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--red)"></span>AutoSEO Evidence</h3>
+      <div class="evidence-item"><div class="evidence-metric">~200</div><div class="evidence-desc">cancellations cite "not ready / bad timing"</div></div>
+      <div class="evidence-item"><div class="evidence-metric">~10%</div><div class="evidence-desc">of trial objections: "trial too short, I'll come back"</div></div>
+      <div class="quote">"I will pay when I see that I have results"<div class="source">— most common delayed-action objection (Mihaly)</div></div>
+      <div class="quote">"they plan to come back when they can afford it"<div class="source">— Denis, support team</div></div>
+      <div class="quote">"SEO takes time, 3 days isn't enough"<div class="source">— trial objection</div></div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--green)"></span>CRE Solutions (proven)</h3>
+      <div class="technique"><strong>Risk reversal at decision point:</strong> Custody X Change "cancel or change plan any time" (+14% subs, +30% revenue). Six words.</div>
+      <div class="technique"><strong>Exit intent:</strong> Travel company exit lightbox with proven copy: +82% conversions.</div>
+      <div class="technique"><strong>"Search Now" vs "Search":</strong> One word temporal prompt: +38% bookings.</div>
+      <div class="technique"><strong>Safe Step Principle:</strong> Match CTA commitment to visitor readiness. "View pricing" before "Buy now."</div>
+      <div class="technique"><strong>Commitment ladder:</strong> Quiz → sign up → trial → pay. Seamwork quiz first: +34% subs, +56% RPV.</div>
+      <div class="technique"><strong>Returning visitor recognition:</strong> "Welcome back" overlay with last-viewed item: +16% conversions.</div>
+      <div class="win-badge">+82% Exit lightbox</div>
+      <div class="win-badge">+38% "Search Now"</div>
+      <div class="win-badge">+34% Quiz funnel</div>
+    </div>
+    <div class="col-card">
+      <h3><span class="dot" style="background:var(--orange)"></span>Gaps to Fix</h3>
+      <div class="gap">Urgency messaging is generic FOMO, not personalized</div>
+      <div class="gap">No competitor-specific data during trial</div>
+      <div class="gap">No "cost of waiting" calculator</div>
+      <div class="gap">3-day trial creates urgency AND "not enough time" — they cancel each other</div>
+      <div class="gap">No re-engagement sequence for trial cancellers who showed interest</div>
+      <div class="gap">No data showing compounding effect of starting earlier</div>
+    </div>
+  </div>
+</div>
+
+<!-- Win Reports Summary -->
+<div class="dips-section">
+  <div class="dips-header" style="flex-direction:column; align-items:flex-start;">
+    <h2>Win Report Distribution by DiPS Category</h2>
+    <div class="dips-question">45 A/B tests from CRE clients, categorized</div>
+  </div>
+  <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:1rem; margin-top:1rem;">
+    <div class="col-card">
+      <h3 style="color:var(--purple)">7. Friction Removal — 18 wins</h3>
+      <p style="font-size:0.85rem; color:var(--muted)">The dominant category. Willing buyers blocked by UX friction at the moment of action.</p>
+      <p style="margin-top:0.5rem; font-size:0.85rem;"><strong>Top:</strong> Glimp +108%, Travel exit +82%, SFG20 multi-step +53%</p>
+    </div>
+    <div class="col-card">
+      <h3 style="color:var(--blue)">1. Clarity — 13 wins</h3>
+      <p style="font-size:0.85rem; color:var(--muted)">Visitors don't understand what they're getting. Plain explanation doubles conversions.</p>
+      <p style="margin-top:0.5rem; font-size:0.85rem;"><strong>Top:</strong> SFG20 future pacing +105%, StatusCake +96%, iFLY +36%</p>
+    </div>
+    <div class="col-card">
+      <h3 style="color:var(--red)">6. Trust — 5 wins</h3>
+      <p style="font-size:0.85rem; color:var(--muted)">Third-party validation and "official" language resolve legitimacy doubts.</p>
+      <p style="margin-top:0.5rem; font-size:0.85rem;"><strong>Top:</strong> Highland Titles +26%, Magazinesdirect +15%</p>
+    </div>
+    <div class="col-card">
+      <h3 style="color:var(--cyan)">2. Benefits — 5 wins</h3>
+      <p style="font-size:0.85rem; color:var(--muted)">Emotion first, function second. Inspiration drives action.</p>
+      <p style="margin-top:0.5rem; font-size:0.85rem;"><strong>Top:</strong> Travel homepage +103%, Sherpany +535% newsletter</p>
+    </div>
+    <div class="col-card">
+      <h3 style="color:var(--green)">3. Proof — 2 wins</h3>
+      <p style="font-size:0.85rem; color:var(--muted)">Popularity signals and visual social proof.</p>
+      <p style="margin-top:0.5rem; font-size:0.85rem;"><strong>Top:</strong> Mobbin popularity sort +19%</p>
+    </div>
+    <div class="col-card">
+      <h3 style="color:var(--orange)">5. Price — 2 wins</h3>
+      <p style="font-size:0.85rem; color:var(--muted)">Leading with savings and clarifying actual costs.</p>
+      <p style="margin-top:0.5rem; font-size:0.85rem;"><strong>Top:</strong> VectorVest +43%, Optibac +22%</p>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <p>AutoSEO DiPS Analysis | Generated 2026-04-14 | Data: 3,897 cancels + 12,525 goals + 294 surveys + 45 CRE win reports + 134 CRE articles</p>
+  <p style="margin-top:0.5rem;">Based on the CRE DiPS framework (Diagnose → Problem → Solution) from <a href="https://conversion-rate-experts.com/diagnose-problem-solution/" style="color:var(--accent)">conversion-rate-experts.com</a></p>
+</div>
+
+</div>
+</body>
+</html>
